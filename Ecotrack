@@ -1,0 +1,2087 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="EcoTrack" />
+  <meta name="theme-color" content="#0b1120" />
+  <title>EcoTrack — Bilancio Personale</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 120'%3E%3Crect width='120' height='120' rx='28' fill='%230f172a'/%3E%3Ccircle cx='60' cy='60' r='42' fill='none' stroke='%2310b981' stroke-width='8'/%3E%3Cpath d='M42 64l12 12 26-28' fill='none' stroke='%2334d399' stroke-width='9' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E" />
+  <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 120'%3E%3Crect width='120' height='120' rx='28' fill='%230f172a'/%3E%3Ccircle cx='60' cy='60' r='42' fill='none' stroke='%2310b981' stroke-width='8'/%3E%3Cpath d='M42 64l12 12 26-28' fill='none' stroke='%2334d399' stroke-width='9' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E" />
+  <style>
+    :root {
+      --bg: #0b1120;
+      --bg-card: #131c31;
+      --bg-elevated: #1c2842;
+      --bg-input: #0f172a;
+      --border: #263554;
+      --text: #f1f5f9;
+      --text-muted: #94a3b8;
+      --primary: #10b981;
+      --primary-hover: #059669;
+      --primary-soft: rgba(16, 185, 129, 0.14);
+      --danger: #ef4444;
+      --danger-soft: rgba(239, 68, 68, 0.14);
+      --warning: #f59e0b;
+      --warning-soft: rgba(245, 158, 11, 0.15);
+      --info: #3b82f6;
+      --info-soft: rgba(59, 130, 246, 0.15);
+      --radius: 16px;
+      --radius-sm: 11px;
+      --shadow: 0 8px 24px rgba(0, 0, 0, 0.32);
+      --safe-bottom: env(safe-area-inset-bottom, 0px);
+    }
+
+    [data-theme="light"] {
+      --bg: #f1f5f9;
+      --bg-card: #ffffff;
+      --bg-elevated: #f8fafc;
+      --bg-input: #f1f5f9;
+      --border: #cbd5e1;
+      --text: #0f172a;
+      --text-muted: #64748b;
+      --shadow: 0 4px 16px rgba(15, 23, 42, 0.08);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.45;
+      padding-bottom: calc(82px + var(--safe-bottom));
+      min-height: 100vh;
+    }
+
+    /* Header */
+    .app-header {
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      background: rgba(11, 17, 32, 0.88);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
+      padding: 12px 16px;
+    }
+    [data-theme="light"] .app-header {
+      background: rgba(255, 255, 255, 0.9);
+    }
+
+    .header-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      max-width: 680px;
+      margin: 0 auto;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      font-weight: 800;
+      font-size: 1.15rem;
+      letter-spacing: -0.02em;
+    }
+
+    .brand-dot {
+      width: 11px;
+      height: 11px;
+      border-radius: 50%;
+      background: var(--primary);
+      box-shadow: 0 0 10px var(--primary);
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .period-bar {
+      max-width: 680px;
+      margin: 10px auto 0;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .period-select {
+      flex: 1;
+      min-height: 44px;
+      background: var(--bg-card);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 0 12px;
+      font-size: 0.92rem;
+      font-weight: 600;
+    }
+
+    .badge-status {
+      font-size: 0.72rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      padding: 5px 9px;
+      border-radius: 999px;
+      letter-spacing: 0.04em;
+      white-space: nowrap;
+    }
+    .badge-open {
+      background: var(--primary-soft);
+      color: var(--primary);
+      border: 1px solid rgba(16, 185, 129, 0.35);
+    }
+    .badge-closed {
+      background: var(--warning-soft);
+      color: var(--warning);
+      border: 1px solid rgba(245, 158, 11, 0.35);
+    }
+
+    /* Layout Container */
+    .container {
+      max-width: 680px;
+      margin: 0 auto;
+      padding: 14px 16px 24px;
+    }
+
+    .view {
+      display: none;
+      animation: fadeIn 0.18s ease-out;
+    }
+    .view.active {
+      display: block;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(4px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Buttons */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      min-height: 44px;
+      padding: 0 14px;
+      border-radius: var(--radius-sm);
+      border: 1px solid transparent;
+      font-size: 0.9rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: transform 0.08s ease, background 0.15s ease, opacity 0.15s;
+      color: var(--text);
+      background: var(--bg-elevated);
+    }
+    .btn:active {
+      transform: scale(0.97);
+    }
+    .btn-primary {
+      background: var(--primary);
+      color: #042f2e;
+      font-weight: 700;
+    }
+    .btn-primary:hover {
+      background: var(--primary-hover);
+      color: #fff;
+    }
+    .btn-danger {
+      background: var(--danger-soft);
+      color: var(--danger);
+      border-color: rgba(239, 68, 68, 0.3);
+    }
+    .btn-outline {
+      background: transparent;
+      border-color: var(--border);
+    }
+    .btn-sm {
+      min-height: 38px;
+      padding: 0 11px;
+      font-size: 0.82rem;
+    }
+    .btn-icon {
+      width: 44px;
+      padding: 0;
+      font-size: 1.1rem;
+    }
+    .btn-block {
+      width: 100%;
+    }
+
+    /* Cards */
+    .card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px;
+      margin-bottom: 14px;
+      box-shadow: var(--shadow);
+    }
+
+    .card-title {
+      font-size: 0.85rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--text-muted);
+      margin-bottom: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    /* Hero Balance */
+    .hero-card {
+      background: linear-gradient(145deg, #132238 0%, #0f172a 100%);
+      border: 1px solid #283b5e;
+      position: relative;
+      overflow: hidden;
+    }
+    [data-theme="light"] .hero-card {
+      background: linear-gradient(145deg, #0f172a 0%, #1e293b 100%);
+      color: #f8fafc;
+    }
+    [data-theme="light"] .hero-card .card-title,
+    [data-theme="light"] .hero-card .stat-label {
+      color: #94a3b8;
+    }
+
+    .balance-amount {
+      font-size: 2.25rem;
+      font-weight: 800;
+      letter-spacing: -0.03em;
+      margin: 4px 0 14px;
+      font-variant-numeric: tabular-nums;
+    }
+    .amt-pos { color: #34d399; }
+    .amt-neg { color: #f87171; }
+    .amt-neutral { color: var(--text); }
+
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 9px;
+    }
+    .stat-box {
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      border-radius: var(--radius-sm);
+      padding: 9px 11px;
+    }
+    .stat-label {
+      font-size: 0.74rem;
+      color: var(--text-muted);
+      display: block;
+    }
+    .stat-val {
+      font-size: 0.98rem;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+      margin-top: 2px;
+      display: block;
+    }
+
+    /* Quick Chips */
+    .chips-scroll {
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+      padding-bottom: 6px;
+      margin-bottom: 12px;
+      scrollbar-width: none;
+    }
+    .chips-scroll::-webkit-scrollbar {
+      display: none;
+    }
+    .chip {
+      flex: 0 0 auto;
+      min-height: 40px;
+      padding: 0 12px;
+      border-radius: 999px;
+      background: var(--bg-elevated);
+      border: 1px solid var(--border);
+      color: var(--text);
+      font-size: 0.82rem;
+      font-weight: 600;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      cursor: pointer;
+    }
+    .chip:active {
+      transform: scale(0.96);
+      border-color: var(--primary);
+    }
+
+    /* Forms */
+    .type-toggle {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+      background: var(--bg-input);
+      padding: 4px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+      margin-bottom: 12px;
+    }
+    .type-btn {
+      min-height: 40px;
+      border: none;
+      border-radius: 8px;
+      background: transparent;
+      color: var(--text-muted);
+      font-weight: 700;
+      font-size: 0.83rem;
+      cursor: pointer;
+    }
+    .type-btn.active-out {
+      background: var(--danger);
+      color: #fff;
+    }
+    .type-btn.active-in {
+      background: var(--primary);
+      color: #042f2e;
+    }
+    .type-btn.active-fix {
+      background: var(--warning);
+      color: #1e1b18;
+    }
+
+    .form-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-bottom: 10px;
+    }
+    .form-group {
+      margin-bottom: 10px;
+    }
+    .form-label {
+      display: block;
+      font-size: 0.78rem;
+      font-weight: 600;
+      color: var(--text-muted);
+      margin-bottom: 4px;
+    }
+    .input, select, textarea {
+      width: 100%;
+      min-height: 44px;
+      background: var(--bg-input);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 10px 12px;
+      font-size: 0.95rem;
+      font-family: inherit;
+    }
+    textarea {
+      min-height: 130px;
+      resize: vertical;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 0.83rem;
+    }
+    .input:focus, select:focus, textarea:focus {
+      outline: none;
+      border-color: var(--primary);
+    }
+
+    /* Transaction List */
+    .day-group {
+      margin-bottom: 14px;
+    }
+    .day-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.8rem;
+      font-weight: 700;
+      color: var(--text-muted);
+      padding: 4px 4px 6px;
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 8px;
+    }
+    .tx-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 11px 12px;
+      background: var(--bg-elevated);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      margin-bottom: 7px;
+    }
+    .tx-left {
+      min-width: 0;
+      flex: 1;
+    }
+    .tx-desc {
+      font-weight: 600;
+      font-size: 0.94rem;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .tx-cat {
+      font-size: 0.75rem;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+    .tx-right {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+    .tx-amt {
+      font-weight: 700;
+      font-size: 0.96rem;
+      font-variant-numeric: tabular-nums;
+    }
+    .icon-action {
+      background: transparent;
+      border: none;
+      color: var(--text-muted);
+      width: 36px;
+      height: 36px;
+      border-radius: 8px;
+      cursor: pointer;
+      font-size: 0.95rem;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .icon-action:hover {
+      background: rgba(255, 255, 255, 0.08);
+      color: var(--text);
+    }
+
+    /* Query summary banner */
+    .query-banner {
+      background: var(--info-soft);
+      border: 1px solid rgba(59, 130, 246, 0.35);
+      border-radius: var(--radius-sm);
+      padding: 12px;
+      margin-bottom: 14px;
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      text-align: center;
+    }
+    .qb-label {
+      font-size: 0.72rem;
+      color: var(--text-muted);
+      display: block;
+    }
+    .qb-val {
+      font-size: 0.95rem;
+      font-weight: 800;
+      margin-top: 2px;
+      display: block;
+    }
+
+    /* Category Bars */
+    .cat-bar-item {
+      margin-bottom: 12px;
+    }
+    .cat-bar-top {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.86rem;
+      font-weight: 600;
+      margin-bottom: 4px;
+    }
+    .cat-bar-track {
+      width: 100%;
+      height: 9px;
+      background: var(--bg-input);
+      border-radius: 999px;
+      overflow: hidden;
+    }
+    .cat-bar-fill {
+      height: 100%;
+      background: var(--primary);
+      border-radius: 999px;
+    }
+
+    /* Bottom Nav */
+    .bottom-nav {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      z-index: 60;
+      background: rgba(19, 28, 49, 0.95);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border-top: 1px solid var(--border);
+      padding-bottom: var(--safe-bottom);
+    }
+    [data-theme="light"] .bottom-nav {
+      background: rgba(255, 255, 255, 0.95);
+    }
+    .nav-inner {
+      max-width: 680px;
+      margin: 0 auto;
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+    }
+    .nav-btn {
+      min-height: 62px;
+      border: none;
+      background: transparent;
+      color: var(--text-muted);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 3px;
+      font-size: 0.73rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .nav-btn .nav-ico {
+      font-size: 1.22rem;
+    }
+    .nav-btn.active {
+      color: var(--primary);
+    }
+
+    /* Modal */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 100;
+      background: rgba(0, 0, 0, 0.68);
+      display: none;
+      align-items: flex-end;
+      justify-content: center;
+      padding: 0;
+    }
+    .modal-backdrop.open {
+      display: flex;
+    }
+    .modal-sheet {
+      background: var(--bg-card);
+      border-top: 1px solid var(--border);
+      border-radius: 20px 20px 0 0;
+      width: 100%;
+      max-width: 680px;
+      max-height: 90vh;
+      overflow-y: auto;
+      padding: 18px 16px calc(22px + var(--safe-bottom));
+      box-shadow: var(--shadow);
+    }
+    @media (min-width: 640px) {
+      .modal-backdrop {
+        align-items: center;
+        padding: 16px;
+      }
+      .modal-sheet {
+        border-radius: 18px;
+        border: 1px solid var(--border);
+      }
+    }
+    .modal-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 14px;
+    }
+    .modal-title {
+      font-size: 1.08rem;
+      font-weight: 800;
+    }
+
+    /* Toast */
+    .toast {
+      position: fixed;
+      bottom: calc(76px + var(--safe-bottom));
+      left: 50%;
+      transform: translateX(-50%) translateY(20px);
+      background: #10b981;
+      color: #042f2e;
+      font-weight: 700;
+      font-size: 0.88rem;
+      padding: 10px 16px;
+      border-radius: 999px;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s, transform 0.2s;
+      z-index: 200;
+      max-width: 92vw;
+      text-align: center;
+    }
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    .helper-box {
+      background: var(--bg-input);
+      border: 1px dashed var(--border);
+      border-radius: var(--radius-sm);
+      padding: 10px 12px;
+      font-size: 0.78rem;
+      color: var(--text-muted);
+      margin-bottom: 10px;
+      white-space: pre-wrap;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    }
+
+    .template-check-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 8px 10px;
+      background: var(--bg-input);
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      margin-bottom: 6px;
+    }
+    .template-check-item label {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.86rem;
+      font-weight: 600;
+      flex: 1;
+      cursor: pointer;
+    }
+    .template-check-item input[type="checkbox"] {
+      width: 18px;
+      height: 18px;
+      accent-color: var(--primary);
+    }
+    .empty-state {
+      text-align: center;
+      padding: 24px 12px;
+      color: var(--text-muted);
+      font-size: 0.9rem;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- HEADER -->
+  <header class="app-header">
+    <div class="header-top">
+      <div class="brand">
+        <span class="brand-dot"></span>
+        <span>EcoTrack</span>
+      </div>
+      <div class="header-actions">
+        <button class="btn btn-primary btn-sm" id="btnOpenImport" type="button">+ Importa</button>
+        <button class="btn btn-outline btn-icon btn-sm" id="btnTheme" type="button" title="Cambia tema">🌓</button>
+      </div>
+    </div>
+    <div class="period-bar">
+      <select id="periodSelect" class="period-select" aria-label="Seleziona periodo contabile"></select>
+      <span id="periodStatusBadge" class="badge-status badge-open">APERTO</span>
+    </div>
+  </header>
+
+  <!-- MAIN CONTAINER -->
+  <main class="container">
+
+    <!-- VIEW 1: DASHBOARD -->
+    <section id="view-dashboard" class="view active">
+      <div class="card hero-card">
+        <div class="card-title">
+          <span id="heroPeriodName">Bilancio Periodo</span>
+          <span id="heroDateRange" style="font-size:0.75rem;font-weight:600;"></span>
+        </div>
+        <div id="heroNetBalance" class="balance-amount amt-neutral">0,00 €</div>
+        <div class="stats-grid">
+          <div class="stat-box">
+            <span class="stat-label">Saldo Iniziale</span>
+            <span id="statInitial" class="stat-val">0,00 €</span>
+          </div>
+          <div class="stat-box">
+            <span class="stat-label">Entrate / Rimborsi</span>
+            <span id="statIncomes" class="stat-val amt-pos">+ 0,00 €</span>
+          </div>
+          <div class="stat-box">
+            <span class="stat-label">Spese Fisse</span>
+            <span id="statFixed" class="stat-val amt-neg">- 0,00 €</span>
+          </div>
+          <div class="stat-box">
+            <span class="stat-label">Spese Giornaliere</span>
+            <span id="statDailyOut" class="stat-val amt-neg">- 0,00 €</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- QUICK ADD -->
+      <div class="card">
+        <div class="card-title">
+          <span>Registrazione Rapida</span>
+          <span style="font-size:0.74rem;text-transform:none;">1-Tap o Manuale</span>
+        </div>
+
+        <div class="chips-scroll" id="quickChips">
+          <button type="button" class="chip" data-preset="out|1,20|Ristorazione/Bar|Caffè">☕ Caffè 1,20€</button>
+          <button type="button" class="chip" data-preset="out||Alimentari/Supermercato|Spesa">🛒 Spesa</button>
+          <button type="button" class="chip" data-preset="out||Alimentari/Panetteria|Pane">🥖 Pane</button>
+          <button type="button" class="chip" data-preset="out||Ristorazione/Pranzo-Cena|Pranzo">🍽️ Pranzo</button>
+          <button type="button" class="chip" data-preset="out||Trasporti/Carburante|Carburante">⛽ Carburante</button>
+          <button type="button" class="chip" data-preset="in||Entrate/Rimborsi|Rimborso">💶 Rimborso</button>
+        </div>
+
+        <form id="txForm">
+          <div class="type-toggle">
+            <button type="button" class="type-btn active-out" data-txtype="out">Uscita</button>
+            <button type="button" class="type-btn" data-txtype="in">Entrata</button>
+            <button type="button" class="type-btn" data-txtype="fix">Spesa Fissa</button>
+          </div>
+
+          <div class="form-row">
+            <div>
+              <label class="form-label" for="txDate">Data</label>
+              <input class="input" type="date" id="txDate" required />
+            </div>
+            <div>
+              <label class="form-label" for="txAmount">Importo (€)</label>
+              <input class="input" type="text" inputmode="decimal" id="txAmount" placeholder="es. 12,50" required />
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label" for="txDesc">Descrizione</label>
+            <input class="input" type="text" id="txDesc" placeholder="es. Spesa, Pranzo, Caffè..." required />
+          </div>
+
+          <div class="form-group">
+            <label class="form-label" for="txCat">Categoria</label>
+            <select id="txCat" class="input"></select>
+          </div>
+
+          <button type="submit" class="btn btn-primary btn-block" id="btnSubmitTx">✅ Registra Movimento</button>
+        </form>
+      </div>
+
+      <!-- RECENT MOVEMENTS -->
+      <div class="card">
+        <div class="card-title">
+          <span>Ultimi Movimenti</span>
+          <button type="button" class="btn btn-outline btn-sm" id="btnGoHistory">Vedi tutti →</button>
+        </div>
+        <div id="recentTxList"></div>
+      </div>
+    </section>
+
+    <!-- VIEW 2: STORICO E INTERROGAZIONE -->
+    <section id="view-history" class="view">
+      <div class="card">
+        <div class="card-title">
+          <span>Interrogazione Chirurgica</span>
+          <button type="button" class="btn btn-outline btn-sm" id="btnResetFilters">Reset</button>
+        </div>
+        <div class="form-group">
+          <input class="input" type="search" id="filterSearch" placeholder="🔍 Cerca voce per parola chiave..." />
+        </div>
+        <div class="form-row">
+          <select id="filterCat" class="input">
+            <option value="ALL">Tutte le categorie</option>
+          </select>
+          <select id="filterKind" class="input">
+            <option value="ALL">Uscite + Entrate</option>
+            <option value="OUT">Solo Uscite Giornaliere</option>
+            <option value="IN">Solo Entrate / Rimborsi</option>
+          </select>
+        </div>
+        <div class="form-row" style="margin-bottom:0;">
+          <div>
+            <label class="form-label" for="filterFrom">Dal</label>
+            <input class="input" type="date" id="filterFrom" />
+          </div>
+          <div>
+            <label class="form-label" for="filterTo">Al</label>
+            <input class="input" type="date" id="filterTo" />
+          </div>
+        </div>
+      </div>
+
+      <div class="query-banner">
+        <div>
+          <span class="qb-label">Somma Filtro</span>
+          <span class="qb-val" id="qbSum">0,00 €</span>
+        </div>
+        <div>
+          <span class="qb-label">Voci Trovate</span>
+          <span class="qb-val" id="qbCount">0</span>
+        </div>
+        <div>
+          <span class="qb-label">Ultima Data</span>
+          <span class="qb-val" id="qbLastDate">—</span>
+        </div>
+      </div>
+
+      <div id="fullHistoryList"></div>
+    </section>
+
+    <!-- VIEW 3: REPORT & SPESE FISSE -->
+    <section id="view-analytics" class="view">
+      <div class="card">
+        <div class="card-title">
+          <span>Spese Giornaliere per Categoria</span>
+          <span id="analyticsTotalVar" style="font-size:0.82rem;color:var(--text);"></span>
+        </div>
+        <div id="categoryBars"></div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">
+          <span>Spese Fisse del Periodo</span>
+          <span id="fixedTotalLabel" class="amt-neg" style="font-size:0.88rem;"></span>
+        </div>
+        <div id="fixedExpensesList"></div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">
+          <span>Resoconto Tabellare Markdown</span>
+          <button type="button" class="btn btn-primary btn-sm" id="btnCopyMarkdown">📋 Copia Tabella</button>
+        </div>
+        <textarea id="markdownReportBox" readonly></textarea>
+      </div>
+    </section>
+
+    <!-- VIEW 4: PERIODI & BACKUP -->
+    <section id="view-periods" class="view">
+      <div class="card">
+        <div class="card-title">
+          <span>Gestione Ciclo / Periodo</span>
+        </div>
+        <p style="font-size:0.86rem;color:var(--text-muted);margin-bottom:12px;">
+          Chiudi il periodo corrente a fine mese/stipendio e aprine uno nuovo pre-caricando automaticamente le spese fisse ricorrenti e l'eventuale riporto saldo.
+        </p>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;">
+          <button type="button" class="btn btn-primary" id="btnOpenNewPeriodModal" style="flex:1;">🔄 Chiudi / Nuovo Periodo</button>
+          <button type="button" class="btn btn-outline" id="btnEditInitialBalance">✏️ Saldo Iniziale</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">
+          <span>Archivio Periodi</span>
+        </div>
+        <div id="periodsArchiveList"></div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">
+          <span>Template Spese Fisse Ricorrenti</span>
+        </div>
+        <p style="font-size:0.8rem;color:var(--text-muted);margin-bottom:10px;">
+          Queste voci vengono proposte in automatico ogni volta che apri un nuovo periodo mensile.
+        </p>
+        <div id="recurringTemplateList"></div>
+        <div class="form-row" style="margin-top:10px;margin-bottom:6px;">
+          <input type="text" id="tplDesc" class="input" placeholder="Nome spesa fissa" />
+          <input type="text" inputmode="decimal" id="tplAmt" class="input" placeholder="Importo €" />
+        </div>
+        <button type="button" class="btn btn-outline btn-sm btn-block" id="btnAddTemplate">+ Aggiungi al Template Fisso</button>
+      </div>
+
+      <div class="card">
+        <div class="card-title">
+          <span>Backup & Sicurezza Dati (JSON)</span>
+        </div>
+        <p style="font-size:0.82rem;color:var(--text-muted);margin-bottom:12px;">
+          Tutti i dati restano salvati solo nella memoria locale del dispositivo (<code>pocketapp_ecotrack_v1</code>). Esporta o ripristina il backup JSON quando vuoi.
+        </p>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:10px;">
+          <button type="button" class="btn btn-outline" id="btnExportJson">⬇️ Esporta File</button>
+          <label class="btn btn-outline" style="cursor:pointer;">
+            ⬆️ Importa File
+            <input type="file" id="inputImportJson" accept=".json,application/json" style="display:none;" />
+          </label>
+        </div>
+        <button type="button" class="btn btn-primary btn-block" id="btnOpenPasteJson">📋 Ripristina da Testo JSON</button>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- BOTTOM NAVIGATION -->
+  <nav class="bottom-nav">
+    <div class="nav-inner">
+      <button type="button" class="nav-btn active" data-target="view-dashboard">
+        <span class="nav-ico">📊</span>
+        <span>Bilancio</span>
+      </button>
+      <button type="button" class="nav-btn" data-target="view-history">
+        <span class="nav-ico">🔎</span>
+        <span>Storico</span>
+      </button>
+      <button type="button" class="nav-btn" data-target="view-analytics">
+        <span class="nav-ico">📈</span>
+        <span>Report</span>
+      </button>
+      <button type="button" class="nav-btn" data-target="view-periods">
+        <span class="nav-ico">🗂️</span>
+        <span>Periodi</span>
+      </button>
+    </div>
+  </nav>
+
+  <!-- MODAL: AI QUICK-IMPORT -->
+  <div class="modal-backdrop" id="modalImport">
+    <div class="modal-sheet">
+      <div class="modal-header">
+        <span class="modal-title">⚡ AI Quick-Import</span>
+        <button type="button" class="btn btn-outline btn-sm" data-close="modalImport">Chiudi</button>
+      </div>
+      <p style="font-size:0.83rem;color:var(--text-muted);margin-bottom:8px;">
+        Incolla il blocco generato in chat. Accetta decimali con virgola o punto, ignora duplicati esatti e auto-categorizza se ometti la categoria:
+      </p>
+      <div class="helper-box">DATA | IMPORTO | CATEGORIA | DESCRIZIONE | TIPO
+2026-12-15 | -18,50 | Alimentari/Supermercato | Spesa | GIORNALIERA
+2026-12-15 | -1,20 | Ristorazione/Bar | Caffè | GIORNALIERA
+2026-12-16 | +50,00 | Entrate/Rimborsi | Rimborso | ENTRATA</div>
+      <textarea id="quickImportText" placeholder="Incolla qui le righe da importare..."></textarea>
+      <div id="importFeedback" style="font-size:0.83rem;margin:8px 0;font-weight:600;"></div>
+      <button type="button" class="btn btn-primary btn-block" id="btnRunImport" style="margin-top:6px;">Importa Movimenti nel Periodo</button>
+    </div>
+  </div>
+
+  <!-- MODAL: RIPRISTINA DA TESTO JSON -->
+  <div class="modal-backdrop" id="modalPasteJson">
+    <div class="modal-sheet">
+      <div class="modal-header">
+        <span class="modal-title">📋 Ripristina da Testo JSON</span>
+        <button type="button" class="btn btn-outline btn-sm" data-close="modalPasteJson">Chiudi</button>
+      </div>
+      <p style="font-size:0.83rem;color:var(--text-muted);margin-bottom:8px;">
+        Incolla qui il contenuto del backup JSON per caricare i tuoi periodi, le spese fisse e lo storico direttamente sul dispositivo:
+      </p>
+      <textarea id="pasteJsonTextarea" placeholder='{"version":1,"periods":[...]}'></textarea>
+      <button type="button" class="btn btn-primary btn-block" id="btnApplyPasteJson" style="margin-top:10px;">Ripristina Dati</button>
+    </div>
+  </div>
+
+  <!-- MODAL: NUOVO PERIODO / CHIUSURA CICLO -->
+  <div class="modal-backdrop" id="modalNewPeriod">
+    <div class="modal-sheet">
+      <div class="modal-header">
+        <span class="modal-title">🔄 Chiudi & Apri Nuovo Periodo</span>
+        <button type="button" class="btn btn-outline btn-sm" data-close="modalNewPeriod">Annulla</button>
+      </div>
+      <form id="newPeriodForm">
+        <div class="form-group">
+          <label class="form-label" for="npName">Nome Nuovo Periodo</label>
+          <input class="input" type="text" id="npName" placeholder="es. Resoconto Mensile" required />
+        </div>
+        <div class="form-row">
+          <div>
+            <label class="form-label" for="npStartDate">Data Apertura</label>
+            <input class="input" type="date" id="npStartDate" required />
+          </div>
+          <div>
+            <label class="form-label" for="npSalary">Stipendio / Budget (€)</label>
+            <input class="input" type="text" inputmode="decimal" id="npSalary" placeholder="es. 1500,00" value="0,00" required />
+          </div>
+        </div>
+        <div class="form-group">
+          <label style="display:flex;align-items:center;gap:8px;font-size:0.86rem;font-weight:600;cursor:pointer;padding:6px 0;">
+            <input type="checkbox" id="npCarryOver" style="width:18px;height:18px;accent-color:var(--primary);" />
+            <span>Somma/Sottrai il saldo finale del periodo attuale (<strong id="npCarryPreview">0,00 €</strong>)</span>
+          </label>
+          <div style="font-size:0.8rem;color:var(--text-muted);margin-top:2px;">
+            Saldo Iniziale risultante del nuovo periodo: <strong id="npResultingInitial" style="color:var(--text);">0,00 €</strong>
+          </div>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Spese Fisse da caricare nel nuovo periodo:</label>
+          <div id="npFixedChecklist"></div>
+        </div>
+        <button type="submit" class="btn btn-primary btn-block">Archivia Attuale e Apri Nuovo Periodo</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL: MODIFICA MOVIMENTO -->
+  <div class="modal-backdrop" id="modalEditTx">
+    <div class="modal-sheet">
+      <div class="modal-header">
+        <span class="modal-title">✏️ Modifica Voce</span>
+        <button type="button" class="btn btn-outline btn-sm" data-close="modalEditTx">Chiudi</button>
+      </div>
+      <form id="editTxForm">
+        <input type="hidden" id="editTxId" />
+        <input type="hidden" id="editTxMode" />
+        <div class="form-row">
+          <div id="editDateWrap">
+            <label class="form-label" for="editTxDate">Data</label>
+            <input class="input" type="date" id="editTxDate" />
+          </div>
+          <div>
+            <label class="form-label" for="editTxAmount">Importo (€)</label>
+            <input class="input" type="text" inputmode="decimal" id="editTxAmount" required />
+          </div>
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="editTxDesc">Descrizione</label>
+          <input class="input" type="text" id="editTxDesc" required />
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="editTxCat">Categoria</label>
+          <select class="input" id="editTxCat"></select>
+        </div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px;">
+          <button type="button" class="btn btn-danger" id="btnDeleteTx">🗑️ Elimina</button>
+          <button type="submit" class="btn btn-primary">💾 Salva</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- TOAST -->
+  <div id="toast" class="toast"></div>
+
+  <script>
+    (function () {
+      "use strict";
+
+      const STORAGE_KEY = "pocketapp_ecotrack_v1";
+
+      const EXPENSE_CATEGORIES = [
+        "Alimentari/Supermercato",
+        "Alimentari/Panetteria",
+        "Ristorazione/Pranzo-Cena",
+        "Ristorazione/Bar",
+        "Personale/Vizi",
+        "Casa/Varie",
+        "Casa/Fai da te",
+        "Utenze/Bollette Extra",
+        "Trasporti/Carburante",
+        "Famiglia/Persone",
+        "Regali/Festività",
+        "Cura Personale",
+        "Sport/Svago",
+        "Altro"
+      ];
+
+      const INCOME_CATEGORIES = [
+        "Entrate/Rimborsi",
+        "Entrate/Stipendio",
+        "Entrate/Extra"
+      ];
+
+      const FIXED_CATEGORIES = [
+        "Spese Fisse/Famiglia",
+        "Spese Fisse/Finanziamenti",
+        "Spese Fisse/Telefonia",
+        "Spese Fisse/Utenze",
+        "Spese Fisse/Abbonamenti Tech",
+        "Spese Fisse/Altro"
+      ];
+
+      function todayISO() {
+        const d = new Date();
+        const y = d.getFullYear();
+        const m = String(d.getMonth() + 1).padStart(2, "0");
+        const day = String(d.getDate()).padStart(2, "0");
+        return `${y}-${m}-${day}`;
+      }
+
+      // Stato iniziale completamente pulito (zero dati personali)
+      function createDefaultState() {
+        const start = todayISO();
+        return {
+          version: 1,
+          theme: "dark",
+          activePeriodId: "p_initial",
+          recurringFixedTemplate: [],
+          periods: [
+            {
+              id: "p_initial",
+              name: "Periodo Corrente",
+              startDate: start,
+              endDate: null,
+              status: "open",
+              initialBalanceCents: 0,
+              fixedExpenses: [],
+              transactions: []
+            }
+          ]
+        };
+      }
+
+      let state = loadState();
+      let currentFormType = "out";
+
+      function loadState() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (!raw) {
+            const seed = createDefaultState();
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(seed));
+            return seed;
+          }
+          const parsed = JSON.parse(raw);
+          if (!parsed || !Array.isArray(parsed.periods) || parsed.periods.length === 0) {
+            return createDefaultState();
+          }
+          if (!Array.isArray(parsed.recurringFixedTemplate)) {
+            parsed.recurringFixedTemplate = [];
+          }
+          return parsed;
+        } catch (e) {
+          return createDefaultState();
+        }
+      }
+
+      function saveState() {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      }
+
+      function getActivePeriod() {
+        return state.periods.find(p => p.id === state.activePeriodId) || state.periods[0];
+      }
+
+      // Math & Formatting Helpers (centesimi interi)
+      function parseEuroToCents(input) {
+        if (typeof input === "number") return Math.round(input * 100);
+        if (!input) return NaN;
+        let cleaned = String(input).trim().replace(/€/g, "").replace(/\s+/g, "");
+        if (cleaned.includes(".") && cleaned.includes(",")) {
+          if (cleaned.lastIndexOf(",") > cleaned.lastIndexOf(".")) {
+            cleaned = cleaned.replace(/\./g, "").replace(",", ".");
+          } else {
+            cleaned = cleaned.replace(/,/g, "");
+          }
+        } else if (cleaned.includes(",")) {
+          cleaned = cleaned.replace(",", ".");
+        }
+        const num = Number(cleaned);
+        if (Number.isNaN(num)) return NaN;
+        return Math.round(num * 100);
+      }
+
+      function formatCents(cents, showPlus) {
+        const sign = cents < 0 ? "- " : (showPlus && cents > 0 ? "+ " : "");
+        const abs = Math.abs(cents);
+        const euros = Math.floor(abs / 100);
+        const rem = abs % 100;
+        const euroStr = euros.toString().replace(/\B(?=(\d{3})+(?!\d))/g, ".");
+        return sign + euroStr + "," + String(rem).padStart(2, "0") + " €";
+      }
+
+      function centsToInputString(cents) {
+        const abs = Math.abs(cents);
+        return (abs / 100).toFixed(2).replace(".", ",");
+      }
+
+      function formatDateIT(isoStr) {
+        if (!isoStr) return "—";
+        const parts = isoStr.split("-");
+        if (parts.length !== 3) return isoStr;
+        const months = ["Gen", "Feb", "Mar", "Apr", "Mag", "Giu", "Lug", "Ago", "Set", "Ott", "Nov", "Dic"];
+        const mIdx = parseInt(parts[1], 10) - 1;
+        return `${parseInt(parts[2], 10)} ${months[mIdx] || parts[1]} ${parts[0]}`;
+      }
+
+      function escapeHtml(str) {
+        return String(str || "")
+          .replace(/&/g, "&amp;")
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;")
+          .replace(/"/g, "&quot;")
+          .replace(/'/g, "&#039;");
+      }
+
+      function uid(prefix) {
+        return prefix + "_" + Date.now().toString(36) + "_" + Math.random().toString(36).slice(2, 6);
+      }
+
+      function guessCategory(desc, type) {
+        const d = (desc || "").toLowerCase();
+        if (type === "in") {
+          if (d.includes("stipendio")) return "Entrate/Stipendio";
+          if (d.includes("rimborso") || d.includes("recupero")) return "Entrate/Rimborsi";
+          return "Entrate/Extra";
+        }
+        if (type === "fix") {
+          if (d.includes("mantenimento") || d.includes("affitto")) return "Spese Fisse/Famiglia";
+          if (d.includes("rata") || d.includes("finanziamento") || d.includes("auto")) return "Spese Fisse/Finanziamenti";
+          if (d.includes("telefono") || d.includes("fibra") || d.includes("sim")) return "Spese Fisse/Telefonia";
+          if (d.includes("luce") || d.includes("gas") || d.includes("acqua") || d.includes("bolletta")) return "Spese Fisse/Utenze";
+          if (d.includes("abbonamento") || d.includes("cloud") || d.includes("app")) return "Spese Fisse/Abbonamenti Tech";
+          return "Spese Fisse/Altro";
+        }
+        if (d.includes("sigar") || d.includes("tabacc")) return "Personale/Vizi";
+        if (d.includes("caff") || d.includes("bar") || d.includes("colazione") || d.includes("prosecco")) return "Ristorazione/Bar";
+        if (d.includes("pane") || d.includes("panificio") || d.includes("forno")) return "Alimentari/Panetteria";
+        if (d.includes("spesa") || d.includes("macelleria") || d.includes("frutta") || d.includes("verdura") || d.includes("supermercato")) return "Alimentari/Supermercato";
+        if (d.includes("pranzo") || d.includes("cena") || d.includes("pizz") || d.includes("ristorante") || d.includes("apericena")) return "Ristorazione/Pranzo-Cena";
+        if (d.includes("brico") || d.includes("ferramenta") || d.includes("prese") || d.includes("leroy")) return "Casa/Fai da te";
+        if (d.includes("casa") || d.includes("detersiv") || d.includes("action")) return "Casa/Varie";
+        if (d.includes("benzina") || d.includes("diesel") || d.includes("carburante") || d.includes("parcheggio")) return "Trasporti/Carburante";
+        if (d.includes("regalo") || d.includes("natale") || d.includes("compleanno")) return "Regali/Festività";
+        if (d.includes("barbiere") || d.includes("farmacia") || d.includes("parrucchiere")) return "Cura Personale";
+        if (d.includes("calcetto") || d.includes("palestra") || d.includes("cinema")) return "Sport/Svago";
+        if (d.includes("luce") || d.includes("bolletta")) return "Utenze/Bollette Extra";
+        return "Altro";
+      }
+
+      function computePeriodStats(period) {
+        const initial = period.initialBalanceCents || 0;
+        const fixedTotal = (period.fixedExpenses || []).reduce((acc, f) => acc + Math.abs(f.amountCents || 0), 0);
+        let incomesTotal = 0;
+        let dailyOutTotal = 0;
+        for (const tx of (period.transactions || [])) {
+          if (tx.amountCents >= 0) incomesTotal += tx.amountCents;
+          else dailyOutTotal += Math.abs(tx.amountCents);
+        }
+        const netBalance = initial + incomesTotal - fixedTotal - dailyOutTotal;
+        return { initial, fixedTotal, incomesTotal, dailyOutTotal, netBalance };
+      }
+
+      let toastTimer = null;
+      function showToast(msg) {
+        const el = document.getElementById("toast");
+        el.textContent = msg;
+        el.classList.add("show");
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => el.classList.remove("show"), 2600);
+      }
+
+      function applyTheme() {
+        document.documentElement.setAttribute("data-theme", state.theme || "dark");
+      }
+
+      function populateCategorySelect(selectEl, type, selectedValue) {
+        let list = EXPENSE_CATEGORIES;
+        if (type === "in") list = INCOME_CATEGORIES;
+        else if (type === "fix") list = FIXED_CATEGORIES;
+        selectEl.innerHTML = list.map(c => `<option value="${escapeHtml(c)}">${escapeHtml(c)}</option>`).join("");
+        if (selectedValue && list.includes(selectedValue)) {
+          selectEl.value = selectedValue;
+        }
+      }
+
+      function populateFilterCategories(period) {
+        const sel = document.getElementById("filterCat");
+        const current = sel.value || "ALL";
+        const used = new Set([...EXPENSE_CATEGORIES, ...INCOME_CATEGORIES]);
+        (period.transactions || []).forEach(t => { if (t.category) used.add(t.category); });
+        sel.innerHTML = `<option value="ALL">Tutte le categorie</option>` +
+          Array.from(used).sort().map(c => `<option value="${escapeHtml(c)}">${escapeHtml(c)}</option>`).join("");
+        if (Array.from(used).includes(current)) sel.value = current;
+      }
+
+      function renderAll() {
+        applyTheme();
+        const period = getActivePeriod();
+        const stats = computePeriodStats(period);
+
+        const pSelect = document.getElementById("periodSelect");
+        pSelect.innerHTML = state.periods.map(p => {
+          const st = computePeriodStats(p);
+          const tag = p.status === "closed" ? " [Chiuso]" : "";
+          return `<option value="${escapeHtml(p.id)}" ${p.id === period.id ? "selected" : ""}>${escapeHtml(p.name)}${tag} (${formatCents(st.netBalance)})</option>`;
+        }).join("");
+
+        const badge = document.getElementById("periodStatusBadge");
+        if (period.status === "closed") {
+          badge.textContent = "CHIUSO";
+          badge.className = "badge-status badge-closed";
+        } else {
+          badge.textContent = "APERTO";
+          badge.className = "badge-status badge-open";
+        }
+
+        document.getElementById("heroPeriodName").textContent = period.name;
+        document.getElementById("heroDateRange").textContent = period.endDate
+          ? `${formatDateIT(period.startDate)} → ${formatDateIT(period.endDate)}`
+          : `Dal ${formatDateIT(period.startDate)}`;
+
+        const heroBal = document.getElementById("heroNetBalance");
+        heroBal.textContent = formatCents(stats.netBalance, stats.netBalance > 0);
+        heroBal.className = "balance-amount " + (stats.netBalance > 0 ? "amt-pos" : stats.netBalance < 0 ? "amt-neg" : "amt-neutral");
+
+        document.getElementById("statInitial").textContent = formatCents(stats.initial, stats.initial > 0);
+        document.getElementById("statIncomes").textContent = "+ " + formatCents(stats.incomesTotal, false);
+        document.getElementById("statFixed").textContent = "- " + formatCents(stats.fixedTotal, false);
+        document.getElementById("statDailyOut").textContent = "- " + formatCents(stats.dailyOutTotal, false);
+
+        renderRecentTransactions(period);
+        populateFilterCategories(period);
+        renderHistoryView(period);
+        renderAnalyticsView(period, stats);
+        renderPeriodsView(period);
+      }
+
+      function sortTransactionsDesc(txs) {
+        return [...txs].sort((a, b) => {
+          if (a.date !== b.date) return b.date.localeCompare(a.date);
+          return String(b.id).localeCompare(String(a.id));
+        });
+      }
+
+      function renderTxRow(tx) {
+        const isPos = tx.amountCents >= 0;
+        const amtClass = isPos ? "amt-pos" : "amt-neg";
+        return `
+          <div class="tx-item">
+            <div class="tx-left">
+              <div class="tx-desc">${escapeHtml(tx.description)}</div>
+              <div class="tx-cat">${escapeHtml(tx.category)} · ${formatDateIT(tx.date)}</div>
+            </div>
+            <div class="tx-right">
+              <span class="tx-amt ${amtClass}">${formatCents(tx.amountCents, true)}</span>
+              <button type="button" class="icon-action" data-edit-tx="${escapeHtml(tx.id)}" title="Modifica">✏️</button>
+            </div>
+          </div>
+        `;
+      }
+
+      function renderRecentTransactions(period) {
+        const container = document.getElementById("recentTxList");
+        const sorted = sortTransactionsDesc(period.transactions || []).slice(0, 8);
+        if (sorted.length === 0) {
+          container.innerHTML = `<div class="empty-state">Nessun movimento registrato. Usa il form sopra o ripristina il tuo backup JSON nella scheda Periodi.</div>`;
+          return;
+        }
+        container.innerHTML = sorted.map(renderTxRow).join("");
+      }
+
+      function renderHistoryView(period) {
+        const q = (document.getElementById("filterSearch").value || "").trim().toLowerCase();
+        const cat = document.getElementById("filterCat").value;
+        const kind = document.getElementById("filterKind").value;
+        const from = document.getElementById("filterFrom").value;
+        const to = document.getElementById("filterTo").value;
+
+        const filtered = sortTransactionsDesc(period.transactions || []).filter(tx => {
+          if (q && !tx.description.toLowerCase().includes(q) && !tx.category.toLowerCase().includes(q)) return false;
+          if (cat !== "ALL" && tx.category !== cat) return false;
+          if (kind === "OUT" && tx.amountCents >= 0) return false;
+          if (kind === "IN" && tx.amountCents < 0) return false;
+          if (from && tx.date < from) return false;
+          if (to && tx.date > to) return false;
+          return true;
+        });
+
+        const sumCents = filtered.reduce((acc, t) => acc + t.amountCents, 0);
+        const qbSum = document.getElementById("qbSum");
+        qbSum.textContent = formatCents(sumCents, sumCents > 0);
+        qbSum.className = "qb-val " + (sumCents > 0 ? "amt-pos" : sumCents < 0 ? "amt-neg" : "");
+        document.getElementById("qbCount").textContent = String(filtered.length);
+        document.getElementById("qbLastDate").textContent = filtered.length > 0 ? formatDateIT(filtered[0].date) : "—";
+
+        const listEl = document.getElementById("fullHistoryList");
+        if (filtered.length === 0) {
+          listEl.innerHTML = `<div class="card"><div class="empty-state">Nessun movimento corrisponde ai filtri selezionati.</div></div>`;
+          return;
+        }
+
+        const groups = new Map();
+        for (const tx of filtered) {
+          if (!groups.has(tx.date)) groups.set(tx.date, []);
+          groups.get(tx.date).push(tx);
+        }
+
+        let html = "";
+        for (const [date, items] of groups.entries()) {
+          const dayNet = items.reduce((s, i) => s + i.amountCents, 0);
+          html += `
+            <div class="day-group">
+              <div class="day-header">
+                <span>${formatDateIT(date)}</span>
+                <span class="${dayNet >= 0 ? "amt-pos" : "amt-neg"}">${formatCents(dayNet, true)}</span>
+              </div>
+              ${items.map(renderTxRow).join("")}
+            </div>
+          `;
+        }
+        listEl.innerHTML = html;
+      }
+
+      function renderAnalyticsView(period, stats) {
+        const catTotals = {};
+        for (const tx of (period.transactions || [])) {
+          if (tx.amountCents < 0) {
+            catTotals[tx.category] = (catTotals[tx.category] || 0) + Math.abs(tx.amountCents);
+          }
+        }
+        const entries = Object.entries(catTotals).sort((a, b) => b[1] - a[1]);
+        document.getElementById("analyticsTotalVar").textContent = "Tot: - " + formatCents(stats.dailyOutTotal, false);
+
+        const barsEl = document.getElementById("categoryBars");
+        if (entries.length === 0) {
+          barsEl.innerHTML = `<div class="empty-state">Nessuna spesa giornaliera da analizzare.</div>`;
+        } else {
+          barsEl.innerHTML = entries.map(([cat, cents]) => {
+            const pct = stats.dailyOutTotal > 0 ? Math.round((cents / stats.dailyOutTotal) * 1000) / 10 : 0;
+            return `
+              <div class="cat-bar-item">
+                <div class="cat-bar-top">
+                  <span>${escapeHtml(cat)} <small style="color:var(--text-muted);">(${pct}%)</small></span>
+                  <span>- ${formatCents(cents, false)}</span>
+                </div>
+                <div class="cat-bar-track">
+                  <div class="cat-bar-fill" style="width:${Math.max(pct, 2)}%;"></div>
+                </div>
+              </div>
+            `;
+          }).join("");
+        }
+
+        document.getElementById("fixedTotalLabel").textContent = "- " + formatCents(stats.fixedTotal, false);
+        const fixedEl = document.getElementById("fixedExpensesList");
+        if (!period.fixedExpenses || period.fixedExpenses.length === 0) {
+          fixedEl.innerHTML = `<div class="empty-state">Nessuna spesa fissa registrata in questo periodo.</div>`;
+        } else {
+          fixedEl.innerHTML = period.fixedExpenses.map(fx => `
+            <div class="tx-item">
+              <div class="tx-left">
+                <div class="tx-desc">${escapeHtml(fx.description)}</div>
+                <div class="tx-cat">${escapeHtml(fx.category || "Spese Fisse")}</div>
+              </div>
+              <div class="tx-right">
+                <span class="tx-amt amt-neg">- ${formatCents(fx.amountCents, false)}</span>
+                <button type="button" class="icon-action" data-edit-fix="${escapeHtml(fx.id)}" title="Modifica">✏️</button>
+              </div>
+            </div>
+          `).join("");
+        }
+
+        const lines = [];
+        lines.push(`### ${period.name}`);
+        lines.push(`- **Saldo Iniziale:** ${formatCents(stats.initial, stats.initial > 0)}`);
+        lines.push(`- **Totale Spese Fisse:** - ${formatCents(stats.fixedTotal, false)}`);
+        lines.push(`- **Totale Entrate/Rimborsi:** + ${formatCents(stats.incomesTotal, false)}`);
+        lines.push(`- **Totale Spese Giornaliere:** - ${formatCents(stats.dailyOutTotal, false)}`);
+        lines.push(`- **SALDO NETTO ATTUALE:** **${formatCents(stats.netBalance, stats.netBalance > 0)}**`);
+        lines.push("");
+        lines.push("| Data | Categoria | Descrizione | Importo |");
+        lines.push("|---|---|---|---|");
+        const asc = [...(period.transactions || [])].sort((a, b) => a.date.localeCompare(b.date));
+        for (const tx of asc) {
+          lines.push(`| ${tx.date} | ${tx.category} | ${tx.description} | ${formatCents(tx.amountCents, true)} |`);
+        }
+        document.getElementById("markdownReportBox").value = lines.join("\n");
+      }
+
+      function renderPeriodsView(activePeriod) {
+        const archiveEl = document.getElementById("periodsArchiveList");
+        archiveEl.innerHTML = state.periods.map(p => {
+          const st = computePeriodStats(p);
+          const isCurrent = p.id === activePeriod.id;
+          return `
+            <div class="tx-item" style="${isCurrent ? "border-color:var(--primary);" : ""}">
+              <div class="tx-left">
+                <div class="tx-desc">${escapeHtml(p.name)} ${p.status === "closed" ? "🔒" : "🟢"}</div>
+                <div class="tx-cat">Dal ${formatDateIT(p.startDate)}${p.endDate ? " al " + formatDateIT(p.endDate) : ""} · ${(p.transactions || []).length} mov.</div>
+              </div>
+              <div class="tx-right">
+                <span class="tx-amt ${st.netBalance >= 0 ? "amt-pos" : "amt-neg"}">${formatCents(st.netBalance, st.netBalance > 0)}</span>
+                ${!isCurrent ? `<button type="button" class="btn btn-outline btn-sm" data-switch-period="${escapeHtml(p.id)}">Apri</button>` : ""}
+                ${state.periods.length > 1 ? `<button type="button" class="icon-action" data-delete-period="${escapeHtml(p.id)}" title="Elimina periodo">🗑️</button>` : ""}
+              </div>
+            </div>
+          `;
+        }).join("");
+
+        const tplEl = document.getElementById("recurringTemplateList");
+        if (state.recurringFixedTemplate.length === 0) {
+          tplEl.innerHTML = `<div class="empty-state">Nessuna voce nel template fisso.</div>`;
+        } else {
+          tplEl.innerHTML = state.recurringFixedTemplate.map(t => `
+            <div class="tx-item">
+              <div class="tx-left">
+                <div class="tx-desc">${escapeHtml(t.description)}</div>
+                <div class="tx-cat">${escapeHtml(t.category)}</div>
+              </div>
+              <div class="tx-right">
+                <span class="tx-amt">- ${formatCents(t.amountCents, false)}</span>
+                <button type="button" class="icon-action" data-del-tpl="${escapeHtml(t.id)}">🗑️</button>
+              </div>
+            </div>
+          `).join("");
+        }
+      }
+
+      function setFormType(type) {
+        currentFormType = type;
+        document.querySelectorAll(".type-btn").forEach(btn => {
+          btn.className = "type-btn";
+          if (btn.dataset.txtype === type) {
+            btn.classList.add(type === "out" ? "active-out" : type === "in" ? "active-in" : "active-fix");
+          }
+        });
+        const descVal = document.getElementById("txDesc").value;
+        populateCategorySelect(document.getElementById("txCat"), type, guessCategory(descVal, type));
+        document.getElementById("txDate").disabled = (type === "fix");
+      }
+
+      function restoreFromJsonObject(imported) {
+        if (!imported || !Array.isArray(imported.periods) || imported.periods.length === 0) {
+          throw new Error("Formato non valido");
+        }
+        if (!Array.isArray(imported.recurringFixedTemplate)) {
+          imported.recurringFixedTemplate = [];
+        }
+        state = imported;
+        saveState();
+        renderAll();
+      }
+
+      function initEvents() {
+        document.getElementById("txDate").value = todayISO();
+        setFormType("out");
+
+        document.querySelectorAll(".nav-btn").forEach(btn => {
+          btn.addEventListener("click", () => {
+            document.querySelectorAll(".nav-btn").forEach(b => b.classList.remove("active"));
+            document.querySelectorAll(".view").forEach(v => v.classList.remove("active"));
+            btn.classList.add("active");
+            document.getElementById(btn.dataset.target).classList.add("active");
+            window.scrollTo({ top: 0, behavior: "smooth" });
+          });
+        });
+
+        document.getElementById("btnGoHistory").addEventListener("click", () => {
+          document.querySelector('.nav-btn[data-target="view-history"]').click();
+        });
+
+        document.getElementById("btnTheme").addEventListener("click", () => {
+          state.theme = state.theme === "dark" ? "light" : "dark";
+          saveState();
+          applyTheme();
+        });
+
+        document.getElementById("periodSelect").addEventListener("change", (e) => {
+          state.activePeriodId = e.target.value;
+          saveState();
+          renderAll();
+        });
+
+        document.querySelectorAll(".type-btn").forEach(btn => {
+          btn.addEventListener("click", () => setFormType(btn.dataset.txtype));
+        });
+
+        document.getElementById("txDesc").addEventListener("input", (e) => {
+          const guessed = guessCategory(e.target.value, currentFormType);
+          const sel = document.getElementById("txCat");
+          if (Array.from(sel.options).some(o => o.value === guessed)) {
+            sel.value = guessed;
+          }
+        });
+
+        document.getElementById("quickChips").addEventListener("click", (e) => {
+          const chip = e.target.closest(".chip");
+          if (!chip) return;
+          const [type, amt, cat, desc] = chip.dataset.preset.split("|");
+          setFormType(type);
+          document.getElementById("txDesc").value = desc;
+          populateCategorySelect(document.getElementById("txCat"), type, cat);
+          const amtInput = document.getElementById("txAmount");
+          if (amt) {
+            amtInput.value = amt;
+            document.getElementById("txForm").requestSubmit();
+          } else {
+            amtInput.value = "";
+            amtInput.focus();
+          }
+        });
+
+        document.getElementById("txForm").addEventListener("submit", (e) => {
+          e.preventDefault();
+          const period = getActivePeriod();
+          const centsAbs = Math.abs(parseEuroToCents(document.getElementById("txAmount").value));
+          if (!centsAbs || centsAbs <= 0) {
+            showToast("⚠️ Inserisci un importo valido");
+            return;
+          }
+          const desc = document.getElementById("txDesc").value.trim();
+          const cat = document.getElementById("txCat").value;
+          const date = document.getElementById("txDate").value || todayISO();
+
+          if (currentFormType === "fix") {
+            period.fixedExpenses.push({
+              id: uid("fx"),
+              description: desc,
+              category: cat,
+              amountCents: centsAbs
+            });
+            showToast(`✅ Spesa Fissa: - ${formatCents(centsAbs, false)} (${desc})`);
+          } else {
+            const signed = currentFormType === "in" ? centsAbs : -centsAbs;
+            period.transactions.push({
+              id: uid("tx"),
+              date,
+              amountCents: signed,
+              category: cat,
+              description: desc
+            });
+            showToast(`✅ Registrato: ${formatCents(signed, true)} · ${cat}`);
+          }
+
+          saveState();
+          document.getElementById("txAmount").value = "";
+          document.getElementById("txDesc").value = "";
+          renderAll();
+        });
+
+        ["filterSearch", "filterCat", "filterKind", "filterFrom", "filterTo"].forEach(id => {
+          document.getElementById(id).addEventListener("input", () => renderHistoryView(getActivePeriod()));
+          document.getElementById(id).addEventListener("change", () => renderHistoryView(getActivePeriod()));
+        });
+
+        document.getElementById("btnResetFilters").addEventListener("click", () => {
+          document.getElementById("filterSearch").value = "";
+          document.getElementById("filterCat").value = "ALL";
+          document.getElementById("filterKind").value = "ALL";
+          document.getElementById("filterFrom").value = "";
+          document.getElementById("filterTo").value = "";
+          renderHistoryView(getActivePeriod());
+        });
+
+        document.body.addEventListener("click", (e) => {
+          const editTxBtn = e.target.closest("[data-edit-tx]");
+          if (editTxBtn) {
+            openEditModal("tx", editTxBtn.dataset.editTx);
+            return;
+          }
+          const editFixBtn = e.target.closest("[data-edit-fix]");
+          if (editFixBtn) {
+            openEditModal("fix", editFixBtn.dataset.editFix);
+            return;
+          }
+          const switchBtn = e.target.closest("[data-switch-period]");
+          if (switchBtn) {
+            state.activePeriodId = switchBtn.dataset.switchPeriod;
+            saveState();
+            renderAll();
+            showToast("📂 Periodo selezionato");
+            return;
+          }
+          const delPeriodBtn = e.target.closest("[data-delete-period]");
+          if (delPeriodBtn) {
+            const pid = delPeriodBtn.dataset.deletePeriod;
+            if (state.periods.length <= 1) return;
+            if (confirm("Eliminare definitivamente questo periodo dall'archivio?")) {
+              state.periods = state.periods.filter(p => p.id !== pid);
+              if (state.activePeriodId === pid) state.activePeriodId = state.periods[0].id;
+              saveState();
+              renderAll();
+              showToast("🗑️ Periodo eliminato");
+            }
+            return;
+          }
+          const delTplBtn = e.target.closest("[data-del-tpl]");
+          if (delTplBtn) {
+            state.recurringFixedTemplate = state.recurringFixedTemplate.filter(t => t.id !== delTplBtn.dataset.delTpl);
+            saveState();
+            renderAll();
+            return;
+          }
+          const closeBtn = e.target.closest("[data-close]");
+          if (closeBtn) {
+            document.getElementById(closeBtn.dataset.close).classList.remove("open");
+          }
+        });
+
+        document.getElementById("btnCopyMarkdown").addEventListener("click", () => {
+          const text = document.getElementById("markdownReportBox").value;
+          navigator.clipboard.writeText(text).then(() => showToast("📋 Tabella Markdown copiata!"));
+        });
+
+        document.getElementById("btnEditInitialBalance").addEventListener("click", () => {
+          const period = getActivePeriod();
+          const currentStr = (period.initialBalanceCents / 100).toFixed(2).replace(".", ",");
+          const input = prompt("Inserisci il Saldo Iniziale del periodo (€) — usa il segno meno se negativo:", currentStr);
+          if (input === null) return;
+          const cents = parseEuroToCents(input);
+          if (Number.isNaN(cents)) {
+            showToast("⚠️ Valore non valido");
+            return;
+          }
+          period.initialBalanceCents = cents;
+          saveState();
+          renderAll();
+          showToast("✅ Saldo iniziale aggiornato");
+        });
+
+        document.getElementById("btnAddTemplate").addEventListener("click", () => {
+          const desc = document.getElementById("tplDesc").value.trim();
+          const cents = Math.abs(parseEuroToCents(document.getElementById("tplAmt").value));
+          if (!desc || !cents) {
+            showToast("⚠️ Compila nome e importo della spesa fissa");
+            return;
+          }
+          state.recurringFixedTemplate.push({
+            id: uid("tpl"),
+            description: desc,
+            category: guessCategory(desc, "fix"),
+            amountCents: cents
+          });
+          document.getElementById("tplDesc").value = "";
+          document.getElementById("tplAmt").value = "";
+          saveState();
+          renderAll();
+          showToast("✅ Aggiunto al template fisso");
+        });
+
+        document.getElementById("btnOpenNewPeriodModal").addEventListener("click", openNewPeriodWizard);
+        document.getElementById("npSalary").addEventListener("input", updateNewPeriodPreview);
+        document.getElementById("npCarryOver").addEventListener("change", updateNewPeriodPreview);
+
+        document.getElementById("newPeriodForm").addEventListener("submit", (e) => {
+          e.preventDefault();
+          const currentPeriod = getActivePeriod();
+          const currentStats = computePeriodStats(currentPeriod);
+          const startDate = document.getElementById("npStartDate").value || todayISO();
+          const name = document.getElementById("npName").value.trim() || ("Dal " + formatDateIT(startDate));
+          const salaryCents = parseEuroToCents(document.getElementById("npSalary").value) || 0;
+          const carry = document.getElementById("npCarryOver").checked ? currentStats.netBalance : 0;
+
+          if (currentPeriod.status === "open") {
+            currentPeriod.status = "closed";
+            currentPeriod.endDate = startDate;
+          }
+
+          const selectedFixed = [];
+          document.querySelectorAll("#npFixedChecklist input[type='checkbox']:checked").forEach(cb => {
+            const tpl = state.recurringFixedTemplate.find(t => t.id === cb.value);
+            if (tpl) {
+              selectedFixed.push({
+                id: uid("fx"),
+                description: tpl.description,
+                category: tpl.category,
+                amountCents: tpl.amountCents
+              });
+            }
+          });
+
+          const newPeriod = {
+            id: uid("p"),
+            name,
+            startDate,
+            endDate: null,
+            status: "open",
+            initialBalanceCents: salaryCents + carry,
+            fixedExpenses: selectedFixed,
+            transactions: []
+          };
+
+          state.periods.unshift(newPeriod);
+          state.activePeriodId = newPeriod.id;
+          saveState();
+          document.getElementById("modalNewPeriod").classList.remove("open");
+          renderAll();
+          document.querySelector('.nav-btn[data-target="view-dashboard"]').click();
+          showToast("🎉 Nuovo periodo aperto!");
+        });
+
+        document.getElementById("btnOpenImport").addEventListener("click", () => {
+          document.getElementById("importFeedback").textContent = "";
+          document.getElementById("modalImport").classList.add("open");
+        });
+
+        document.getElementById("btnRunImport").addEventListener("click", runQuickImport);
+
+        document.getElementById("btnExportJson").addEventListener("click", () => {
+          const blob = new Blob([JSON.stringify(state, null, 2)], { type: "application/json" });
+          const a = document.createElement("a");
+          a.href = URL.createObjectURL(blob);
+          a.download = `ecotrack_backup_${todayISO()}.json`;
+          a.click();
+          URL.revokeObjectURL(a.href);
+          showToast("⬇️ Backup JSON scaricato");
+        });
+
+        document.getElementById("inputImportJson").addEventListener("change", (e) => {
+          const file = e.target.files[0];
+          if (!file) return;
+          const reader = new FileReader();
+          reader.onload = (ev) => {
+            try {
+              restoreFromJsonObject(JSON.parse(ev.target.result));
+              showToast("✅ Backup JSON ripristinato!");
+            } catch (err) {
+              alert("File JSON non valido per EcoTrack.");
+            }
+          };
+          reader.readAsText(file);
+          e.target.value = "";
+        });
+
+        document.getElementById("btnOpenPasteJson").addEventListener("click", () => {
+          document.getElementById("pasteJsonTextarea").value = "";
+          document.getElementById("modalPasteJson").classList.add("open");
+        });
+
+        document.getElementById("btnApplyPasteJson").addEventListener("click", () => {
+          const text = document.getElementById("pasteJsonTextarea").value.trim();
+          if (!text) {
+            showToast("⚠️ Incolla il testo JSON");
+            return;
+          }
+          try {
+            restoreFromJsonObject(JSON.parse(text));
+            document.getElementById("modalPasteJson").classList.remove("open");
+            document.querySelector('.nav-btn[data-target="view-dashboard"]').click();
+            showToast("✅ Dati caricati sul dispositivo!");
+          } catch (err) {
+            alert("Testo JSON non valido. Controlla di aver copiato l'intero blocco dalle parentesi { a }.");
+          }
+        });
+
+        document.getElementById("editTxForm").addEventListener("submit", (e) => {
+          e.preventDefault();
+          const period = getActivePeriod();
+          const id = document.getElementById("editTxId").value;
+          const mode = document.getElementById("editTxMode").value;
+          const rawAmt = parseEuroToCents(document.getElementById("editTxAmount").value);
+          if (Number.isNaN(rawAmt) || rawAmt === 0) {
+            showToast("⚠️ Importo non valido");
+            return;
+          }
+          const desc = document.getElementById("editTxDesc").value.trim();
+          const cat = document.getElementById("editTxCat").value;
+
+          if (mode === "fix") {
+            const fx = period.fixedExpenses.find(f => f.id === id);
+            if (fx) {
+              fx.description = desc;
+              fx.category = cat;
+              fx.amountCents = Math.abs(rawAmt);
+            }
+          } else {
+            const tx = period.transactions.find(t => t.id === id);
+            if (tx) {
+              const isIncomeCat = INCOME_CATEGORIES.includes(cat);
+              tx.date = document.getElementById("editTxDate").value || tx.date;
+              tx.description = desc;
+              tx.category = cat;
+              tx.amountCents = isIncomeCat ? Math.abs(rawAmt) : -Math.abs(rawAmt);
+            }
+          }
+          saveState();
+          document.getElementById("modalEditTx").classList.remove("open");
+          renderAll();
+          showToast("💾 Modifica salvata");
+        });
+
+        document.getElementById("btnDeleteTx").addEventListener("click", () => {
+          const period = getActivePeriod();
+          const id = document.getElementById("editTxId").value;
+          const mode = document.getElementById("editTxMode").value;
+          if (mode === "fix") {
+            period.fixedExpenses = period.fixedExpenses.filter(f => f.id !== id);
+          } else {
+            period.transactions = period.transactions.filter(t => t.id !== id);
+          }
+          saveState();
+          document.getElementById("modalEditTx").classList.remove("open");
+          renderAll();
+          showToast("🗑️ Voce eliminata");
+        });
+      }
+
+      function openEditModal(mode, id) {
+        const period = getActivePeriod();
+        document.getElementById("editTxId").value = id;
+        document.getElementById("editTxMode").value = mode;
+        const catSelect = document.getElementById("editTxCat");
+
+        if (mode === "fix") {
+          const fx = period.fixedExpenses.find(f => f.id === id);
+          if (!fx) return;
+          document.getElementById("editDateWrap").style.display = "none";
+          document.getElementById("editTxAmount").value = centsToInputString(fx.amountCents);
+          document.getElementById("editTxDesc").value = fx.description;
+          populateCategorySelect(catSelect, "fix", fx.category);
+        } else {
+          const tx = period.transactions.find(t => t.id === id);
+          if (!tx) return;
+          document.getElementById("editDateWrap").style.display = "block";
+          document.getElementById("editTxDate").value = tx.date;
+          document.getElementById("editTxAmount").value = centsToInputString(tx.amountCents);
+          document.getElementById("editTxDesc").value = tx.description;
+          const allCats = [...EXPENSE_CATEGORIES, ...INCOME_CATEGORIES];
+          catSelect.innerHTML = allCats.map(c => `<option value="${escapeHtml(c)}">${escapeHtml(c)}</option>`).join("");
+          catSelect.value = allCats.includes(tx.category) ? tx.category : "Altro";
+        }
+        document.getElementById("modalEditTx").classList.add("open");
+      }
+
+      function openNewPeriodWizard() {
+        const current = getActivePeriod();
+        const st = computePeriodStats(current);
+        const today = todayISO();
+        document.getElementById("npStartDate").value = today;
+        document.getElementById("npName").value = "Resoconto dal " + formatDateIT(today);
+        document.getElementById("npSalary").value = "0,00";
+        document.getElementById("npCarryOver").checked = true;
+        document.getElementById("npCarryPreview").textContent = formatCents(st.netBalance, st.netBalance > 0);
+
+        const listEl = document.getElementById("npFixedChecklist");
+        if (state.recurringFixedTemplate.length === 0) {
+          listEl.innerHTML = `<div style="font-size:0.82rem;color:var(--text-muted);padding:6px 0;">Nessuna spesa fissa nel template. Puoi aggiungerle nella scheda Periodi.</div>`;
+        } else {
+          listEl.innerHTML = state.recurringFixedTemplate.map(t => `
+            <div class="template-check-item">
+              <label>
+                <input type="checkbox" value="${escapeHtml(t.id)}" checked />
+                <span>${escapeHtml(t.description)}</span>
+              </label>
+              <span class="amt-neg" style="font-weight:700;font-size:0.86rem;">- ${formatCents(t.amountCents, false)}</span>
+            </div>
+          `).join("");
+        }
+
+        updateNewPeriodPreview();
+        document.getElementById("modalNewPeriod").classList.add("open");
+      }
+
+      function updateNewPeriodPreview() {
+        const st = computePeriodStats(getActivePeriod());
+        const salary = parseEuroToCents(document.getElementById("npSalary").value) || 0;
+        const carry = document.getElementById("npCarryOver").checked ? st.netBalance : 0;
+        document.getElementById("npResultingInitial").textContent = formatCents(salary + carry, (salary + carry) > 0);
+      }
+
+      function runQuickImport() {
+        const raw = document.getElementById("quickImportText").value;
+        const lines = raw.split(/\r?\n/).map(l => l.trim()).filter(Boolean);
+        if (lines.length === 0) {
+          showToast("⚠️ Incolla almeno una riga");
+          return;
+        }
+
+        const period = getActivePeriod();
+        const existingKeys = new Set(
+          (period.transactions || []).map(t => `${t.date}|${t.amountCents}|${t.description.trim().toLowerCase()}`)
+        );
+        const existingFixKeys = new Set(
+          (period.fixedExpenses || []).map(f => `${f.amountCents}|${f.description.trim().toLowerCase()}`)
+        );
+
+        let importedCount = 0;
+        let dupCount = 0;
+        let skippedCount = 0;
+
+        for (const line of lines) {
+          if (/^data\s*\|/i.test(line) || /^---/.test(line)) continue;
+
+          const parts = line.split("|").map(p => p.trim());
+          if (parts.length < 3) {
+            skippedCount++;
+            continue;
+          }
+
+          let dateStr = parts[0];
+          if (/^\d{2}[\/\-]\d{2}[\/\-]\d{4}$/.test(dateStr)) {
+            const [dd, mm, yyyy] = dateStr.split(/[\/\-]/);
+            dateStr = `${yyyy}-${mm}-${dd}`;
+          }
+          if (!/^\d{4}-\d{2}-\d{2}$/.test(dateStr)) {
+            skippedCount++;
+            continue;
+          }
+
+          const rawCents = parseEuroToCents(parts[1]);
+          if (Number.isNaN(rawCents) || rawCents === 0) {
+            skippedCount++;
+            continue;
+          }
+
+          let category = "";
+          let description = "";
+          let tipo = "";
+
+          if (parts.length === 3) {
+            description = parts[2];
+            tipo = rawCents > 0 ? "ENTRATA" : "GIORNALIERA";
+            category = guessCategory(description, rawCents > 0 ? "in" : "out");
+          } else {
+            category = parts[2];
+            description = parts[3] || parts[2];
+            tipo = (parts[4] || "").toUpperCase();
+          }
+
+          if (!description) {
+            skippedCount++;
+            continue;
+          }
+
+          if (tipo === "FISSA") {
+            const absCents = Math.abs(rawCents);
+            const fKey = `${absCents}|${description.toLowerCase()}`;
+            if (existingFixKeys.has(fKey)) {
+              dupCount++;
+              continue;
+            }
+            existingFixKeys.add(fKey);
+            period.fixedExpenses.push({
+              id: uid("fx"),
+              description,
+              category: category || guessCategory(description, "fix"),
+              amountCents: absCents
+            });
+            importedCount++;
+          } else {
+            let signedCents = rawCents;
+            if (tipo === "ENTRATA") signedCents = Math.abs(rawCents);
+            else if (tipo === "GIORNALIERA" || tipo === "USCITA") signedCents = -Math.abs(rawCents);
+
+            if (!category) {
+              category = guessCategory(description, signedCents > 0 ? "in" : "out");
+            }
+
+            const key = `${dateStr}|${signedCents}|${description.toLowerCase()}`;
+            if (existingKeys.has(key)) {
+              dupCount++;
+              continue;
+            }
+            existingKeys.add(key);
+            period.transactions.push({
+              id: uid("tx"),
+              date: dateStr,
+              amountCents: signedCents,
+              category,
+              description
+            });
+            importedCount++;
+          }
+        }
+
+        saveState();
+        renderAll();
+
+        const msg = `✅ Importate ${importedCount} voci` +
+          (dupCount ? ` · ${dupCount} duplicati ignorati` : "") +
+          (skippedCount ? ` · ${skippedCount} righe non valide` : "");
+        document.getElementById("importFeedback").textContent = msg;
+        if (importedCount > 0) {
+          document.getElementById("quickImportText").value = "";
+          showToast(msg);
+        }
+      }
+
+      initEvents();
+      renderAll();
+    })();
+  </script>
+</body>
+</html>
